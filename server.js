@@ -32,7 +32,7 @@ app.use(session({
     cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         maxAge: 60 * 60 * 1000
     }
 }));
@@ -92,7 +92,9 @@ async function startServer() {
         const password = process.env.STAFF_PASSWORD;
 
         if (!email || !password || !process.env.SESSION_SECRET) {
-            throw new Error("Credentials or session secret missing in .env");
+            throw new Error(
+                "STAFF_EMAIL, STAFF_PASSWORD or SESSION_SECRET is missing"
+            );
         }
 
         // Create initial staff account if it does not exist
@@ -112,10 +114,11 @@ async function startServer() {
             console.log("Initial staff account created!");
         }
 
+        // Render provides PORT automatically
         const PORT = process.env.PORT || 3000;
 
-        app.listen(PORT, () => {
-            console.log(`Server running at http://localhost:${PORT}`);
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server running on port ${PORT}`);
         });
 
     } catch (error) {
