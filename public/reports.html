@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Reports</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #1e3a5f;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: #64748b;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .filter {
+            background: white;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        input, button {
+            padding: 11px;
+            font-size: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .card h3 {
+            color: #64748b;
+            margin: 0 0 12px;
+        }
+
+        .card p {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .present {
+            color: #16a34a;
+        }
+
+        .absent {
+            color: #dc2626;
+        }
+
+        .not-marked {
+            color: #d97706;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a5f;
+        }
+
+        .status-present {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .status-absent {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .status-not-marked {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        #message {
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            input {
+                width: 100%;
+            }
+
+            button {
+                margin: 10px 0 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <h1>Attendance Reports</h1>
+        <a href="dashboard.html" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <div class="filter">
+        <h3>Select Attendance Date</h3>
+
+        <input type="date" id="reportDate">
+
+        <button onclick="loadReport()">View Report</button>
+
+        <div id="message"></div>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Students</h3>
+            <p id="totalStudents">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Present</h3>
+            <p class="present" id="present">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Absent</h3>
+            <p class="absent" id="absent">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Not Marked</h3>
+            <p class="not-marked" id="notMarked">0</p>
+        </div>
+
+    </div>
+
+    <div class="table-container">
+
+        <h2>Student Attendance Details</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th>Section</th>
+                    <th>Roll Number</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="reportTable">
+                <tr>
+                    <td colspan="6">Loading report...</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+    const today = new Date();
+    const localDate = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    document.getElementById("reportDate").value = localDate;
+    document.getElementById("reportDate").max = localDate;
+
+    async function loadReport() {
+        const date = document.getElementById("reportDate").value;
+        const message = document.getElementById("message");
+        const table = document.getElementById("reportTable");
+
+        if (!date) {
+            message.textContent = "Please select a date.";
+            return;
+        }
+
+        message.textContent = "Loading report...";
+
+        try {
+            const response = await fetch(
+                `/api/reports?date=${encodeURIComponent(date)}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to load report.");
+            }
+
+            document.getElementById("totalStudents").textContent =
+                data.totalStudents;
+
+            document.getElementById("present").textContent =
+                data.present;
+
+            document.getElementById("absent").textContent =
+                data.absent;
+
+            document.getElementById("notMarked").textContent =
+                data.notMarked;
+
+            table.innerHTML = "";
+
+            if (data.students.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6">No students registered.</td>
+                    </tr>
+                `;
+            } else {
+                data.students.forEach(student => {
+                    const status = student.status || "Not Marked";
+
+                    let statusClass = "status-not-marked";
+
+                    if (status === "Present") {
+                        statusClass = "status-present";
+                    } else if (status === "Absent") {
+                        statusClass = "status-absent";
+                    }
+
+                    const row = document.createElement("tr");
+
+                    [
+                        student.student_id,
+                        student.student_name,
+                        student.student_class,
+                        student.section,
+                        student.roll_number
+                    ].forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    const statusCell = document.createElement("td");
+                    statusCell.textContent = status;
+                    statusCell.className = statusClass;
+                    row.appendChild(statusCell);
+
+                    table.appendChild(row);
+                });
+            }
+
+            message.textContent = "Attendance report loaded successfully!";
+
+        } catch (error) {
+            console.error(error);
+            message.textContent = error.message;
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6">Unable to load report.</td>
+                </tr>
+            `;
+        }
+    }
+
+    loadReport();
+</script>
+
+</body>
+</html>

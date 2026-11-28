@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #17365d;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1769aa;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104c80;
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Registration</h1>
+
+    <form id="studentForm">
+
+        <label for="studentId">Student ID</label>
+        <input type="text" id="studentId" required>
+
+        <label for="studentName">Student Name</label>
+        <input type="text" id="studentName" required>
+
+        <label for="studentClass">Class</label>
+        <input type="text" id="studentClass" required>
+
+        <label for="section">Section</label>
+        <input type="text" id="section" required>
+
+        <label for="rollNumber">Roll Number</label>
+        <input type="text" id="rollNumber" required>
+
+        <label for="parentName">Parent Name</label>
+        <input type="text" id="parentName" required>
+
+        <label for="parentEmail">Parent Email</label>
+        <input type="email" id="parentEmail" required>
+
+        <button type="submit" id="saveButton">
+            Save Student
+        </button>
+
+        <p id="message" role="status"></p>
+
+    </form>
+
+    <a href="/dashboard.html" class="back-link">
+        Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    const studentForm = document.getElementById("studentForm");
+    const message = document.getElementById("message");
+    const saveButton = document.getElementById("saveButton");
+
+    studentForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const studentData = {
+            student_id: document.getElementById("studentId").value.trim(),
+            student_name: document.getElementById("studentName").value.trim(),
+            student_class: document.getElementById("studentClass").value.trim(),
+            section: document.getElementById("section").value.trim(),
+            roll_number: document.getElementById("rollNumber").value.trim(),
+            parent_name: document.getElementById("parentName").value.trim(),
+            parent_email: document.getElementById("parentEmail").value.trim()
+        };
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+        message.textContent = "";
+
+        try {
+
+            const response = await fetch("/api/students/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(studentData)
+            });
+
+            const result = await response.json();
+
+            message.textContent = result.message;
+
+            if (response.ok) {
+                message.style.color = "green";
+                studentForm.reset();
+            } else {
+                message.style.color = "red";
+            }
+
+        } catch (error) {
+
+            message.textContent = "Unable to connect to server.";
+            message.style.color = "red";
+
+        } finally {
+
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Student";
+
+        }
+
+    });
+</script>
+
+</body>
+</html>

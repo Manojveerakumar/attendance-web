@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .filters div {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 22px;
+        }
+
+        .load-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .save-btn {
+            background: #16a34a;
+            color: white;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .status-select {
+            max-width: 150px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Attendance</h1>
+
+    <div class="filters">
+
+        <div>
+            <label for="classSelect">Select Class</label>
+            <select id="classSelect">
+                <option value="">Choose Class</option>
+                <option value="10">Class 10</option>
+                <option value="11">Class 11</option>
+                <option value="12">Class 12</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="sectionSelect">Select Section</label>
+            <select id="sectionSelect">
+                <option value="">Choose Section</option>
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="attendanceDate">Attendance Date</label>
+            <input type="date" id="attendanceDate">
+        </div>
+
+        <div>
+            <button class="load-btn" onclick="loadStudents()">
+                Load Students
+            </button>
+        </div>
+
+    </div>
+
+    <h3>Student List</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Roll No.</th>
+                <th>Attendance</th>
+            </tr>
+        </thead>
+
+        <tbody id="studentTable">
+            <tr>
+                <td colspan="4">Select class and section to load students.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button class="save-btn" onclick="saveAttendance()">
+        Save Attendance
+    </button>
+
+    <p id="message"></p>
+
+    <a href="/dashboard.html" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    const dateInput = document.getElementById("attendanceDate");
+
+    // Set today's local date
+    const today = new Date();
+    const localDate = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    dateInput.value = localDate;
+    dateInput.max = localDate;
+
+    let students = [];
+
+    // Load students
+    async function loadStudents() {
+
+        const studentClass = document.getElementById("classSelect").value;
+        const section = document.getElementById("sectionSelect").value;
+        const table = document.getElementById("studentTable");
+        const message = document.getElementById("message");
+
+        message.textContent = "";
+        students = [];
+
+        if (!studentClass || !section) {
+            alert("Please select class and section.");
+            return;
+        }
+
+        table.innerHTML = `
+            <tr><td colspan="4">Loading students...</td></tr>
+        `;
+
+        try {
+            const response = await fetch(
+                `/api/attendance/students?student_class=${encodeURIComponent(studentClass)}&section=${encodeURIComponent(section)}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to load students.");
+            }
+
+            students = data;
+
+            table.replaceChildren();
+
+            if (students.length === 0) {
+                const row = table.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 4;
+                cell.textContent = "No students found.";
+                return;
+            }
+
+            students.forEach(student => {
+
+                const row = table.insertRow();
+
+                row.insertCell().textContent = student.student_id;
+                row.insertCell().textContent = student.student_name;
+                row.insertCell().textContent = student.roll_number;
+
+                const statusCell = row.insertCell();
+
+                const select = document.createElement("select");
+                select.className = "status-select";
+                select.dataset.studentId = student.student_id;
+
+                ["Present", "Absent"].forEach(status => {
+                    const option = document.createElement("option");
+                    option.value = status;
+                    option.textContent = status;
+                    select.appendChild(option);
+                });
+
+                statusCell.appendChild(select);
+            });
+
+        } catch (error) {
+            table.innerHTML = `
+                <tr><td colspan="4">Unable to load students.</td></tr>
+            `;
+            message.textContent = error.message;
+        }
+    }
+
+    // Save attendance
+    async function saveAttendance() {
+
+        const attendanceDate = dateInput.value;
+        const message = document.getElementById("message");
+
+        if (!students.length) {
+            alert("Please load students first.");
+            return;
+        }
+
+        if (!attendanceDate) {
+            alert("Please select attendance date.");
+            return;
+        }
+
+        const records = [];
+
+        document.querySelectorAll(".status-select").forEach(select => {
+            records.push({
+                student_id: select.dataset.studentId,
+                status: select.value
+            });
+        });
+
+        try {
+            const response = await fetch("/api/attendance/mark", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    attendance_date: attendanceDate,
+                    records: records
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to save attendance.");
+            }
+
+            message.style.color = "green";
+            message.textContent = result.message;
+
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent = error.message;
+        }
+    }
+</script>
+
+</body>
+</html>

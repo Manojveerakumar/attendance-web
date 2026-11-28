@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #1e3a5f;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .logout:hover {
+            background: #b91c1c;
+        }
+
+        .welcome {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .welcome h2 {
+            color: #2563eb;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .feature-card h3 {
+            color: #1e3a5f;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            min-height: 40px;
+        }
+
+        .feature-card a {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .feature-card a:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Staff Dashboard</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="welcome">
+        <h2>Welcome to Student Attendance Management System!</h2>
+        <p>You have successfully logged in.</p>
+        <p>Manage students and attendance using the options below.</p>
+    </div>
+
+    <div class="features">
+
+        <div class="feature-card">
+            <h3>Add Student</h3>
+            <p>Register new students in the system.</p>
+            <a href="student.html">Add Student</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Registered Students</h3>
+            <p>View all registered student details.</p>
+            <a href="students.html">View Students</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Mark Attendance</h3>
+            <p>Record daily student attendance.</p>
+            <a href="attendance.html">Mark Attendance</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Attendance Reports</h3>
+            <p>View daily attendance and student status.</p>
+            <a href="reports.html">View Reports</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    async function checkLogin() {
+        try {
+            const response = await fetch("/api/auth/me");
+
+            if (!response.ok) {
+                window.location.href = "/";
+            }
+        } catch (error) {
+            window.location.href = "/";
+        }
+    }
+
+    async function logout() {
+        try {
+            await fetch("/api/auth/logout", {
+                method: "POST"
+            });
+
+            window.location.href = "/";
+        } catch (error) {
+            alert("Unable to logout. Please try again.");
+        }
+    }
+
+    checkLogin();
+</script>
+
+</body>
+</html>

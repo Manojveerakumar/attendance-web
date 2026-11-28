@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Students</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #ccc;
+            overflow-x: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #17365d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #1769aa;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f6fa;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Registered Students</h1>
+
+    <p id="message">Loading students...</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Section</th>
+                <th>Roll Number</th>
+                <th>Parent Name</th>
+                <th>Parent Email</th>
+            </tr>
+        </thead>
+
+        <tbody id="studentTable"></tbody>
+    </table>
+
+    <a href="/dashboard.html" class="back-link">
+        Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    async function loadStudents() {
+        const table = document.getElementById("studentTable");
+        const message = document.getElementById("message");
+
+        try {
+            const response = await fetch("/api/students/all");
+
+            if (!response.ok) {
+                throw new Error("Unable to load students");
+            }
+
+            const students = await response.json();
+
+            table.innerHTML = "";
+
+            if (students.length === 0) {
+                message.textContent = "No students registered yet.";
+                return;
+            }
+
+            message.textContent = "Total Students: " + students.length;
+
+            students.forEach(student => {
+                const row = document.createElement("tr");
+
+                [
+                    student.student_id,
+                    student.student_name,
+                    student.student_class,
+                    student.section,
+                    student.roll_number,
+                    student.parent_name,
+                    student.parent_email
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+
+        } catch (error) {
+            message.textContent = "Error loading students.";
+            console.error(error);
+        }
+    }
+
+    loadStudents();
+</script>
+
+</body>
+</html>
