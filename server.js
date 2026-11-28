@@ -20,6 +20,9 @@ const reportRoutes = require("./routes/reports");
 
 const app = express();
 
+// Trust Render's reverse proxy
+app.set("trust proxy", 1);
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -114,7 +117,7 @@ async function startServer() {
             console.log("Initial staff account created!");
         }
 
-        // Render provides PORT automatically
+        // Start server on Render's assigned port
         const PORT = process.env.PORT || 3000;
 
         app.listen(PORT, "0.0.0.0", () => {
